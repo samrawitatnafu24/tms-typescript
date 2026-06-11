@@ -44,3 +44,23 @@ console.log(`Lab grade: ${calculateGrade(lab)}%`); // 87
 // Verify readonly try this line and check the compiler error:
 //quiz.id = "QUIZ-999";
 // ERROR: Cannot assign to 'id' because it is a read-only property
+
+import { EnrollmentStatus, describeEnrollment } from "./tms-client/models/enrollment.model";
+
+const pending: EnrollmentStatus = {
+status: "PENDING",
+requestedAt: Temporal.Now.instant(),
+studentId: "STU-001",
+courseId: "CRS-101",
+};
+console.log(describeEnrollment(pending));
+// Awaiting approval since 2026-05-08T...
+
+import { CourseStatus, describeCourse } from "./tms-client/models/course.model";
+const webDev: CourseStatus = {
+status: "ACTIVE",
+enrolledCount: 28,
+startDate: Temporal.PlainDate.from("2026-09-01"),
+};
+console.log(describeCourse(webDev));
+// Should print something like: Active with 28 students since 2026-09-01
