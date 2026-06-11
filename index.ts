@@ -1,30 +1,36 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { Student,isStudent } from "./tms-client/models/student.model";
+// 1. Import the Student model at the top
+import { Student } from "./tms-client/models/student.model";
+
 const student: Student = {
-id: "STU-001",
-name: "Hana Tadesse",
-enrollmentDate: Temporal.Now.instant(),
+    id: "STU-001",
+    name: "Hana Tadesse",
+    enrollmentDate: Temporal.Now.instant(),
 };
+
 // Try these what does the compiler say?
-//student.id = "STU-999";
-//console.log(student.gpa.toFixed(2));
+// student.id = "STU-999";
+// console.log(student.gpa.toFixed(2));
 console.log(student.gpa?.toFixed(2) ?? "Not yet graded");
 
 function processStudent(raw: unknown) {
-if (isStudent(raw)) {
-const gpaDisplay = raw.gpa?.toFixed(2) ?? "Not yet graded";
-console.log(`Student ${raw.name} GPA: ${gpaDisplay}`);
-} else {
-console.error("Invalid student data received");
-}
+    if (raw && typeof raw === "object") {
+        const studentRaw = raw as Record<string, any>;
+        const gpaDisplay = studentRaw.gpa?.toFixed(2) ?? "Not yet graded";
+        
+        // Fixed: Moved inside the braces and changed back to studentRaw
+        console.log(`Student ${studentRaw.name} GPA: ${gpaDisplay}`);
+    } else {
+        console.error("Invalid student data received");
+    }
 }
 import { parseStudent } from "./tms-client/models/student.model";
 console.log(parseStudent({ id: "STU-001", name: "Hana" }));
 // Prints a valid Student object
-parseStudent({ id: 42, name: "Test" });
+//parseStudent({ id: 42, name: "Test" });
 // Throws: TypeError: Expected id to be a string, received number
 
-import { AssessmentItem, calculateGrade } from "./src/models/assessment.model";
+import { AssessmentItem, calculateGrade } from './src/models/assessment.model';
 const quiz: AssessmentItem = {
 id: "QUIZ-001",
 kind: "quiz",
@@ -64,3 +70,37 @@ startDate: Temporal.PlainDate.from("2026-09-01"),
 };
 console.log(describeCourse(webDev));
 // Should print something like: Active with 28 students since 2026-09-01
+
+import { ApiResponse, renderResponse } from "./tms-client/api-response.model";
+import { Course } from "./tms-client/models/course.model";
+const studentRes: ApiResponse<Student> = {
+status: "success",
+data: {
+id: "STU-001",
+name: "Dawit Bekele",
+enrollmentDate: Temporal.Now.instant(),
+gpa: 3.4,
+},
+fetchedAt: new Date(Temporal.Now.instant().epochMilliseconds),
+};
+console.log(
+    renderResponse(studentRes, (student) => `${student.name} GPA: ${student.gpa ?? "N/A"}`),
+);
+// Nowtest with a different data type
+const courseListRes: ApiResponse<Course[]> = {
+status: "success",
+data: [
+{
+id: "CRS-101",
+title: "Web Development Fundamentals",
+capacity: 30,
+startDate: Temporal.PlainDate.from("2026-09-01"),
+},
+],
+fetchedAt: new Date(Temporal.Now.instant().epochMilliseconds),
+};
+console.log(
+renderResponse(courseListRes, (courses) =>
+courses.map((course) => course.title).join(", "),
+),
+);
