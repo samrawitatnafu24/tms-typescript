@@ -104,3 +104,29 @@ renderResponse(courseListRes, (courses) =>
 courses.map((course) => course.title).join(", "),
 ),
 );
+
+
+// ==========================================
+// 5. EXERCISE 7 TEST SCENARIOS (TEMPORAL TIMESTAMPS)
+// ==========================================
+
+// 1. Record the exact execution moment of an enrollment approval in UTC
+const approvedAt = Temporal.Now.instant();
+console.log(`Approved at (UTC): ${approvedAt}`);
+
+// 2. Format and translate the exact same point in time into specific local timezones
+const addisTime = approvedAt.toZonedDateTimeISO("Africa/Addis_Ababa");
+const londonTime = approvedAt.toZonedDateTimeISO("Europe/London");
+console.log(`Addis Wall-Clock Time: ${addisTime.toPlainTime()}`);
+console.log(`London Wall-Clock Time: ${londonTime.toPlainTime()}`);
+
+// 3. Track full day intervals until a target course start date without time attributes
+const courseStart = Temporal.PlainDate.from("2026-09-01");
+const today = Temporal.Now.plainDateISO();
+const daysUntilStart = today.until(courseStart).total({ unit: "days" });
+console.log(`${Math.floor(daysUntilStart)} days until course starts`);
+
+// 4. Calculate total remaining timeline duration until an assignment deadline expires
+const deadline = Temporal.PlainDate.from("2026-12-15");
+const remaining = today.until(deadline);
+console.log(`${remaining.total({ unit: "days" })} days until assignment is due`);
